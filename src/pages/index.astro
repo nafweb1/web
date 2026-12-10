@@ -1,0 +1,152 @@
+---
+import { getEmDashCollection, getEmDashEntry } from "emdash";
+import { Image } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+
+const [issues, events, meetingSettings, news] = await Promise.all([
+  getEmDashCollection("issues", { orderBy: { published_at: "desc" }, limit: 1 }),
+  getEmDashCollection("events", { limit: 100 }),
+  getEmDashEntry("homepage", "forsiden"),
+  getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 5 }),
+]);
+
+const localDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const settings = meetingSettings.entry?.data;
+const issue = issues.entries[0];
+const meeting = events.entries.find((event) => event.id === settings?.meeting_slug);
+const start = settings?.takeover_from ?? "";
+const end = settings?.takeover_until ?? "";
+const showMeeting = Boolean(meeting && datePattern.test(start) && datePattern.test(end) &&
+  start <= localDate && localDate <= end);
+const upcoming = events.entries
+  .filter(({ data }) => data.starts_on && data.starts_on >= localDate)
+  .sort((a, b) => (a.data.starts_on ?? "").localeCompare(b.data.starts_on ?? ""));
+
+function webLink(value: string | null | undefined, fallback: string) {
+  if (!value) return fallback;
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+const journalLink = webLink(issue?.data.link, "https://nafweb.no/naforum/");
+const calendarLink = "https://nafweb.no/kurs-kongresser/";
+const meetingLink = webLink(meeting?.data.link, calendarLink);
+---
+
+<Base title="NAFWeb" description="NAForum, Høstmøtet, kurs og nyheter fra Norsk anestesiologisk forening.">
+  {showMeeting && meeting ? (
+    <section class="band">
+      <div class="wrap hero">
+        <div>
+          <h1>{meeting.data.title}</h1>
+          <p><strong>{meeting.data.date_label}</strong><br />{meeting.data.organizer}</p>
+          <a class="action" href={meetingLink}>Om Høstmøtet <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="meeting-print" aria-hidden="true"></div>
+      </div>
+    </section>
+  ) : null}
+
+  <section class:list={["wrap", "hero", { "secondary-issue": showMeeting }]}>
+    <div>
+      {showMeeting ? (
+        <h2 class="display">NAForum<br /><em>{issue?.data.title}</em></h2>
+      ) : (
+        <h1>NAForum{issue && <><br /><em>{issue.data.title}</em></>}</h1>
+      )}
+      <p>{issue?.data.issue_number && `${issue.data.issue_number} · `}Tidsskrift for Norsk anestesiologisk forening.</p>
+      <a class="action" href={journalLink}>{issue ? "Les siste utgave" : "Se NAForum"} <span aria-hidden="true">↗</span></a>
+    </div>
+    {issue?.data.cover ? (
+      <figure class="issue-cover"><Image image={issue.data.cover} /></figure>
+    ) : issue && (
+      <div class="issue-cover print-cover" aria-hidden="true">
+        <b>NAForum</b><span>{issue.data.title} · {issue.data.issue_number}</span>
+      </div>
+    )}
+  </section>
+
+  {!showMeeting && meeting && (
+    <section class="band">
+      <div class="wrap section meeting-strip">
+        <div>
+          <h2>{meeting.data.title}</h2>
+          <p><strong>{meeting.data.date_label}</strong><br />{meeting.data.organizer}</p>
+        </div>
+        <div><a class="action" href={meetingLink}>Om Høstmøtet <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+  )}
+
+  <section class="wrap section news">
+    <h2>Nytt fra NAF</h2>
+    <ul class="rows">
+      {news.entries.map(({ id, data }) => (
+        <li><a href={webLink(data.source_url, `/posts/${id}`)}>
+          <span>{data.display_date || data.publishedAt?.toLocaleDateString("nb-NO", { dateStyle: "long", timeZone: "Europe/Oslo" })}</span>
+          <strong>{data.title}</strong><span aria-hidden="true">↗</span>
+        </a></li>
+      ))}
+    </ul>
+    <a class="section-link" href="https://nafweb.no/nyheter/">Se alle nyheter →</a>
+  </section>
+
+  <section class="wrap section calendar">
+    <h2>Kurs og kongresser</h2>
+    <ul class="rows">
+      {upcoming.map(({ data }) => (
+        <li><a href={webLink(data.link, calendarLink)}>
+          <span>{data.date_label || data.starts_on}</span>
+          <strong>{data.title}</strong><span aria-hidden="true">↗</span>
+        </a></li>
+      ))}
+    </ul>
+    <a class="section-link" href={calendarLink}>Se hele kalenderen →</a>
+  </section>
+</Base>
+
+<style>
+  .hero, .meeting-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, .65fr);
+    align-items: center;
+    gap: 28px 7%;
+  }
+  .hero, .section { padding-block: clamp(38px, 6vw, 90px); }
+  h1, h2 { margin: 0; font-family: var(--display); font-weight: 400; line-height: .9; letter-spacing: -.035em; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(3.4rem, 9vw, 8.5rem); }
+  h2 { font-size: clamp(2.7rem, 6.4vw, 6rem); }
+  h1 em, .display em { color: var(--accent); }
+  p { margin: 1.3rem 0 0; max-width: 45ch; }
+  .action { display: inline-flex; align-items: center; gap: 18px; min-height: 46px; padding: 8px 16px; margin-top: 1.35rem; background: var(--accent); color: #fff8ea; font-weight: 700; text-decoration: none; }
+  .action:hover, .rows a:hover strong { text-decoration: underline; }
+  .band { background: #8b3029; color: #fff4e0; overflow: hidden; }
+  .band .action { background: #fff4e0; color: #6d251d; }
+  .issue-cover { width: 100%; max-width: 360px; justify-self: center; margin: 0; box-shadow: 12px 16px 30px #3c23143d; transform: rotate(4deg); }
+  .issue-cover :global(img) { width: 100%; height: auto; display: block; }
+  .print-cover { aspect-ratio: 3 / 4; display: grid; align-content: space-between; padding: 8%; position: relative; isolation: isolate; overflow: hidden; background: #95392f; color: #fff5df; font-family: var(--display); }
+  .print-cover::before { content: ""; position: absolute; inset: 20% -30% -5%; z-index: -1; transform: rotate(-14deg); background: repeating-radial-gradient(ellipse at 60% 70%, transparent 0 14px, #db9575 15px 16px, transparent 17px 27px); }
+  .print-cover b { font-size: clamp(2rem, 5vw, 5rem); line-height: .9; font-weight: 400; }
+  .print-cover span { font-size: 1.3rem; background: #95392f; justify-self: start; padding-inline: .3rem; }
+  .meeting-print { aspect-ratio: 1; background: repeating-radial-gradient(ellipse at 68% 64%, transparent 0 14px, #efaa83 15px 16px, transparent 17px 26px); mask-image: radial-gradient(ellipse, #000 40%, transparent 72%); }
+  .secondary-issue .issue-cover { max-width: 220px; }
+  .secondary-issue, .news { border-bottom: 1px solid var(--rule); }
+  .rows { list-style: none; padding: 0; margin: 1.4rem 0 0; }
+  .rows a { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; align-items: baseline; gap: .4rem 1rem; padding: 1.15rem 0; border-top: 1px solid var(--rule); text-decoration: none; }
+  .rows a span:first-child { font-size: .86rem; }
+  .section-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  @media (max-width: 660px) {
+    .hero, .meeting-strip { grid-template-columns: 1fr; }
+    .issue-cover { width: min(65%, 240px); margin-top: 8px; }
+    .meeting-print { display: none; }
+    .rows a { grid-template-columns: 1fr auto; }
+    .rows a span:first-child { grid-column: 1 / -1; }
+  }
+</style>

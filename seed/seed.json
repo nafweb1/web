@@ -1,0 +1,312 @@
+{
+    "$schema":  "https://emdashcms.com/seed.schema.json",
+    "version":  "1",
+    "meta":  {
+                 "name":  "NAFWeb",
+                 "description":  "Norsk anestesiologisk forening",
+                 "author":  "Norsk anestesiologisk forening"
+             },
+    "settings":  {
+                     "title":  "NAFWeb",
+                     "tagline":  "Norsk anestesiologisk forening",
+                     "timezone":  "Europe/Oslo"
+                 },
+    "collections":  [
+                        {
+                            "slug":  "posts",
+                            "label":  "Nyheter",
+                            "labelSingular":  "Nyhet",
+                            "urlPattern":  "/posts/{slug}",
+                            "supports":  [
+                                             "drafts",
+                                             "revisions",
+                                             "preview",
+                                             "search",
+                                             "seo"
+                                         ],
+                            "fields":  [
+                                           {
+                                               "slug":  "title",
+                                               "label":  "Title",
+                                               "type":  "string",
+                                               "required":  true,
+                                               "searchable":  true
+                                           },
+                                           {
+                                               "slug":  "featured_image",
+                                               "label":  "Featured Image",
+                                               "type":  "image"
+                                           },
+                                           {
+                                               "slug":  "content",
+                                               "label":  "Content",
+                                               "type":  "portableText",
+                                               "searchable":  true
+                                           },
+                                           {
+                                               "slug":  "excerpt",
+                                               "label":  "Excerpt",
+                                               "type":  "text"
+                                           },
+                                           {
+                                               "label":  "Lenke til eksisterende sak",
+                                               "type":  "string",
+                                               "slug":  "source_url"
+                                           },
+                                           {
+                                               "label":  "Opprinnelig publiseringsdato",
+                                               "type":  "string",
+                                               "slug":  "display_date"
+                                           }
+                                       ]
+                        },
+                        {
+                            "slug":  "pages",
+                            "label":  "Pages",
+                            "labelSingular":  "Page",
+                            "urlPattern":  "/{slug}",
+                            "supports":  [
+                                             "drafts",
+                                             "revisions",
+                                             "preview",
+                                             "search",
+                                             "seo"
+                                         ],
+                            "fields":  [
+                                           {
+                                               "slug":  "title",
+                                               "label":  "Title",
+                                               "type":  "string",
+                                               "required":  true,
+                                               "searchable":  true
+                                           },
+                                           {
+                                               "slug":  "content",
+                                               "label":  "Content",
+                                               "type":  "portableText",
+                                               "searchable":  true
+                                           }
+                                       ]
+                        },
+                        {
+                            "slug":  "issues",
+                            "label":  "NAForum",
+                            "labelSingular":  "Utgave",
+                            "supports":  [
+                                             "drafts",
+                                             "revisions"
+                                         ],
+                            "fields":  [
+                                           {
+                                               "slug":  "title",
+                                               "label":  "Tittel",
+                                               "type":  "string",
+                                               "required":  true
+                                           },
+                                           {
+                                               "slug":  "issue_number",
+                                               "label":  "Utgavenummer",
+                                               "type":  "string"
+                                           },
+                                           {
+                                               "slug":  "cover",
+                                               "label":  "Omslag",
+                                               "type":  "image"
+                                           },
+                                           {
+                                               "slug":  "link",
+                                               "label":  "Leselenke",
+                                               "type":  "string"
+                                           }
+                                       ]
+                        },
+                        {
+                            "slug":  "events",
+                            "label":  "Kurs og kongresser",
+                            "labelSingular":  "Arrangement",
+                            "supports":  [
+                                             "drafts",
+                                             "revisions"
+                                         ],
+                            "fields":  [
+                                           {
+                                               "slug":  "title",
+                                               "label":  "Tittel",
+                                               "type":  "string",
+                                               "required":  true
+                                           },
+                                           {
+                                               "slug":  "starts_on",
+                                               "label":  "Startdato (ÅÅÅÅ-MM-DD)",
+                                               "type":  "string"
+                                           },
+                                           {
+                                               "slug":  "date_label",
+                                               "label":  "Visningsdato",
+                                               "type":  "string"
+                                           },
+                                           {
+                                               "slug":  "organizer",
+                                               "label":  "Arrangør",
+                                               "type":  "string"
+                                           },
+                                           {
+                                               "slug":  "link",
+                                               "label":  "Lenke",
+                                               "type":  "string"
+                                           }
+                                       ]
+                        },
+                        {
+                            "slug":  "homepage",
+                            "label":  "Forsiden",
+                            "labelSingular":  "Forsideinnstilling",
+                            "supports":  [
+                                             "drafts",
+                                             "revisions"
+                                         ],
+                            "fields":  [
+                                           {
+                                               "slug":  "title",
+                                               "label":  "Tittel",
+                                               "type":  "string",
+                                               "required":  true
+                                           },
+                                           {
+                                               "slug":  "meeting_slug",
+                                               "label":  "Høstmøtets slug",
+                                               "type":  "string"
+                                           },
+                                           {
+                                               "slug":  "takeover_from",
+                                               "label":  "Fra og med (ÅÅÅÅ-MM-DD)",
+                                               "type":  "string"
+                                           },
+                                           {
+                                               "slug":  "takeover_until",
+                                               "label":  "Til og med (ÅÅÅÅ-MM-DD)",
+                                               "type":  "string"
+                                           }
+                                       ]
+                        }
+                    ],
+    "taxonomies":  [
+                       {
+                           "name":  "category",
+                           "label":  "Categories",
+                           "labelSingular":  "Category",
+                           "hierarchical":  true,
+                           "collections":  [
+                                               "posts"
+                                           ],
+                           "terms":  [
+
+                                     ]
+                       },
+                       {
+                           "name":  "tag",
+                           "label":  "Tags",
+                           "labelSingular":  "Tag",
+                           "hierarchical":  false,
+                           "collections":  [
+                                               "posts"
+                                           ],
+                           "terms":  [
+
+                                     ]
+                       }
+                   ],
+    "menus":  [
+                  {
+                      "name":  "primary",
+                      "label":  "Hovedmeny",
+                      "items":  [
+                                    {
+                                        "type":  "custom",
+                                        "label":  "NAForum",
+                                        "url":  "https://nafweb.no/naforum/"
+                                    },
+                                    {
+                                        "type":  "custom",
+                                        "label":  "Høstmøtet",
+                                        "url":  "https://nafweb.no/kurs-kongresser/hostmotet-2027"
+                                    },
+                                    {
+                                        "type":  "custom",
+                                        "label":  "Kurs og kongresser",
+                                        "url":  "https://nafweb.no/kurs-kongresser/"
+                                    },
+                                    {
+                                        "type":  "custom",
+                                        "label":  "Nyheter",
+                                        "url":  "https://nafweb.no/nyheter/"
+                                    }
+                                ]
+                  }
+              ],
+    "widgetAreas":  [
+
+                    ],
+    "content":  {
+                    "issues":  [
+                                   {
+                                       "id":  "39-4-2026",
+                                       "slug":  "39-4-2026",
+                                       "status":  "published",
+                                       "data":  {
+                                                    "title":  "Temanummer Barn",
+                                                    "issue_number":  "39(4) 2026",
+                                                    "link":  "https://nafweb.no/naforum/"
+                                                }
+                                   }
+                               ],
+                    "events":  [
+                                   {
+                                       "id":  "hostmotet-2027",
+                                       "slug":  "hostmotet-2027",
+                                       "status":  "published",
+                                       "data":  {
+                                                    "title":  "Høstmøtet 2027",
+                                                    "starts_on":  "2027-10-27",
+                                                    "date_label":  "27.–29. oktober 2027",
+                                                    "organizer":  "Stavanger universitetssjukehus er lokal arrangør.",
+                                                    "link":  "https://nafweb.no/kurs-kongresser/hostmotet-2027"
+                                                }
+                                   },
+                                   {
+                                       "id":  "varmote-2027",
+                                       "slug":  "varmote-2027",
+                                       "status":  "published",
+                                       "data":  {
+                                                    "title":  "Vårmøte i obstetrisk anestesi",
+                                                    "starts_on":  "2027-03-10",
+                                                    "date_label":  "10.–11. mars 2027",
+                                                    "link":  "https://nafweb.no/kurs-kongresser/obstetrisk-v%C3%A5rm%C3%B8te-2027"
+                                                }
+                                   }
+                               ],
+                    "homepage":  [
+                                     {
+                                         "id":  "forsiden",
+                                         "slug":  "forsiden",
+                                         "status":  "published",
+                                         "data":  {
+                                                      "title":  "Forsiden",
+                                                      "meeting_slug":  "hostmotet-2027"
+                                                  }
+                                     }
+                                 ],
+                    "posts":  [
+                                  {
+                                      "id":  "skandinavisk-nettverk-innen-peri-operativ-forskning",
+                                      "slug":  "skandinavisk-nettverk-innen-peri-operativ-forskning",
+                                      "status":  "published",
+                                      "data":  {
+                                                   "title":  "Skandinavisk nettverk innen perioperativ forskning",
+                                                   "source_url":  "https://nafweb.no/nyheter/skandinavisk-nettverk-innen-peri-operativ-forskning",
+                                                   "display_date":  "19. november 2026"
+                                               }
+                                  }
+                              ]
+                }
+}

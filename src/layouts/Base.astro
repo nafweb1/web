@@ -1,0 +1,134 @@
+---
+import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+
+interface Props {
+	title: string;
+	pageTitle?: string | null;
+	description?: string | null;
+	image?: string | null;
+	canonical?: string | null;
+	/** Pass content reference for plugin page contributions on content pages */
+	content?: { collection: string; id: string; slug?: string | null };
+}
+
+const { title, pageTitle, description, image, canonical, content } =
+	Astro.props;
+const [settingsResult, menuResult] = await Promise.all([
+	getSiteSettingsWithCacheHint(),
+	getMenuWithCacheHint("primary"),
+]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(settingsResult.cacheHint);
+	Astro.cache.set(menuResult.cacheHint);
+}
+
+const { siteTitle, siteTagline, siteLogo } = resolveStarterSiteIdentity(
+	settingsResult.data,
+);
+const titleIncludesSiteName =
+	title === siteTitle ||
+	title.endsWith(` | ${siteTitle}`) ||
+	title.endsWith(` — ${siteTitle}`);
+const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
+const pageDescription = description ?? siteTagline;
+const menu = menuResult.data;
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: content ? "content" : "custom",
+	pageType: "website",
+	title: fullTitle,
+	pageTitle: pageTitle ?? title,
+	description: pageDescription,
+	canonical,
+	image,
+	content,
+	siteName: siteTitle,
+});
+---
+
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{fullTitle}</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+
+		<a class="skip" href="#main">Gå til hovedinnholdet</a>
+		<header class="mast wrap">
+				<a class="brand" href="/">
+					{
+						siteLogo ? (
+							<img
+								src={siteLogo.url}
+								alt={siteLogo.alt || siteTitle}
+								style="height:48px;width:auto;margin:-8px 0;display:block;"
+							/>
+						) : (
+							siteTitle
+						)
+					}
+				</a>
+			<nav aria-label="Hovedmeny">
+				{
+					menu?.items.map((item) => (
+						<a
+							href={item.url}
+							target={item.target}
+							rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+						>
+							{item.label}
+						</a>
+					))
+				}
+			</nav>
+		</header>
+
+		<main id="main">
+			<slot />
+		</main>
+		<footer class="footer wrap">
+			<strong>Norsk anestesiologisk forening</strong>
+			<nav aria-label="Om foreningen">
+				<a href="https://nafweb.no/organisasjon/styret-i-naf/">Styret i NAF</a>
+				<a href="https://nafweb.no/dokumenter/">Dokumenter</a>
+			</nav>
+		</footer>
+
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--paper: #f5ecdc;
+		--ink: #2e231e;
+		--accent: #943a30;
+		--rule: #ab9685;
+		--display: "Instrument Serif", Georgia, serif;
+	}
+	*, *::before, *::after { box-sizing: border-box; }
+	body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "DM Sans", system-ui, sans-serif; }
+	a { color: inherit; text-underline-offset: .23em; }
+	a:focus-visible { outline: 3px solid #2563b0; outline-offset: 4px; }
+	.wrap { width: min(88%, 1200px); margin-inline: auto; }
+	.mast, .footer { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding-block: 20px; }
+	.mast { border-bottom: 1px solid var(--rule); }
+	.footer { border-top: 1px solid var(--rule); }
+	.mast nav, .footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+	.mast nav a, .footer nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; }
+	.mast a:hover, .footer a:hover { color: var(--accent); }
+	.brand { font-size: 1.2rem; font-weight: 700; text-decoration: none; letter-spacing: -.05em; }
+	.skip { position: absolute; z-index: 1; top: 8px; left: 8px; padding: 8px; background: var(--paper); transform: translateY(-150%); }
+	.skip:focus { transform: none; }
+</style>
